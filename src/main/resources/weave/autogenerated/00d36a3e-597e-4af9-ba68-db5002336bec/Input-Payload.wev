@@ -1,0 +1,8 @@
+%dw 2.0
+
+type auto_00d36a3e_597e_4af9_ba68_db5002336bec_Input_Payload = {|
+  id: String, 
+  success: Boolean
+|} {"mediaType": "application/json",
+"encoding": "UTF-8"}
+

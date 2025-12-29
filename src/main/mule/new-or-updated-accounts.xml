@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:salesforce="http://www.mulesoft.org/schema/mule/salesforce"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mule/salesforce/current/mule-salesforce.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<flow name="new-or-updated-accountsFlow" doc:id="0e1b5fbb-14d4-40e4-9863-6b3801e420ee" >
+		<salesforce:new-object-listener objectType="Account" doc:name="On New Object" doc:id="a24bd499-bc4a-45a5-91cf-811309eb7e8a" config-ref="Salesforce_Config">
+			<scheduling-strategy >
+				<fixed-frequency frequency="15" timeUnit="SECONDS"/>
+			</scheduling-strategy>
+		</salesforce:new-object-listener>
+		<logger level="INFO" doc:name="Logger" doc:id="e39c3e6c-4b19-4dbc-8977-f7b3dfabe977" message="#[payload]"/>
+	</flow>
+	<flow name="new-or-updated-accountsFlow1" doc:id="9a7da073-7824-4153-90e0-5c1f5f171875" >
+		<salesforce:deleted-object-listener doc:name="On Deleted Object" doc:id="39c9361e-2718-4466-b5f1-cd46f1f06f22" config-ref="Salesforce_Config" objectType="Account">
+			<scheduling-strategy >
+				<fixed-frequency frequency="15" timeUnit="SECONDS"/>
+			</scheduling-strategy>
+		</salesforce:deleted-object-listener>
+		<logger level="INFO" doc:name="Logger" doc:id="f5886cde-8ea9-45ab-9fc9-3e92efc5226c" message="#[payload]"/>
+	</flow>
+	<flow name="new-or-updated-accountsFlow2" doc:id="63bcfbd0-79c7-4d0e-a352-bcb9d8eb938c" >
+		<salesforce:modified-object-listener doc:name="On Modified Object" doc:id="8a599e8a-18aa-4aee-85f6-d15cd4d9e9e1" config-ref="Salesforce_Config" objectType="Account">
+			<scheduling-strategy >
+				<fixed-frequency frequency="15" timeUnit="SECONDS" />
+			</scheduling-strategy>
+		</salesforce:modified-object-listener>
+		<logger level="INFO" doc:name="Logger" doc:id="3e6bd173-32d3-4d5f-9bb7-b89dc7f9903a" />
+	</flow>
+</mule>

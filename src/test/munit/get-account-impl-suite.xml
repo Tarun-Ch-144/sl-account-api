@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:munit="http://www.mulesoft.org/schema/mule/munit" xmlns:munit-tools="http://www.mulesoft.org/schema/mule/munit-tools"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xsi:schemaLocation="
+		http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+		http://www.mulesoft.org/schema/mule/munit http://www.mulesoft.org/schema/mule/munit/current/mule-munit.xsd
+		http://www.mulesoft.org/schema/mule/munit-tools  http://www.mulesoft.org/schema/mule/munit-tools/current/mule-munit-tools.xsd">
+	<munit:config name="get-account-impl-suite.xml" />
+	<munit:test name="get-account-impl-subflow-test" doc:id="321e94cb-291c-4930-9e3e-2543721fd81d" >
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock Query" doc:id="e052ada2-edef-4df2-9939-133dc4f8d6a5" processor="salesforce:query">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="fe5829cd-a0b1-4a54-8562-3cc379b78022" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:payload value="#[output application/java --- readUrl('classpath://getaccountimplsubflowtest/mock_payload.dwl')]" mediaType="application/java" encoding="UTF-8" />
+					<munit-tools:variables >
+						<munit-tools:variable key="outboundHeaders" value="#[readUrl('classpath://getaccountimplsubflowtest/mock_variable_.dwl')]" />
+						<munit-tools:variable key="Id" value="#[output application/java --- readUrl('classpath://getaccountimplsubflowtest/mock_variable_1.dwl')]" mediaType="application/java" encoding="UTF-8" />
+					</munit-tools:variables>
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+			<munit:set-event doc:name="Set Input" doc:id="4aebd05e-06fb-4659-b6a4-0b6b5fcfcfe0" >
+				<munit:payload value="#[output application/json --- readUrl('classpath://getaccountimplsubflowtest/set-event_payload.dwl')]" encoding="UTF-8" mediaType="application/json" />
+				<munit:attributes value="#[readUrl('classpath://getaccountimplsubflowtest/set-event_attributes.dwl')]" />
+				<munit:variables >
+					<munit:variable key="outboundHeaders" value="#[readUrl('classpath://getaccountimplsubflowtest/set-event_variable_.dwl')]" />
+					<munit:variable key="Id" value="#[output application/java --- readUrl('classpath://getaccountimplsubflowtest/set-event_variable_1.dwl')]" encoding="UTF-8" mediaType="application/java" />
+				</munit:variables>
+			</munit:set-event>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to get-account-impl-subflow" doc:id="15bae717-de44-45f3-82ce-b21f1d03bdac" name="get-account-impl-subflow"/>
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-that doc:name="Assert that" doc:id="3e2b8ced-42c6-4ab1-aaf6-7387e22b7d78" is="#[MunitTools::notNullValue()]" expression="#[payload]"/>
+			<!-- [STUDIO:"Assert payload"]<munit-tools:assert doc:name="Assert payload" doc:id="1ff14e48-5768-40c1-a754-7e805e2be9b4" message="The payload does not match">
+				<munit-tools:that ><![CDATA[#[%dw 2.0
+import getaccountimplsubflowtest::assert_expression_payload
+&#45;&#45;-
+assert_expression_payload::main({payload: payload, attributes: attributes, vars: vars})&#93;&#93;&#93;></munit-tools:that>
+			</munit-tools:assert> [STUDIO] -->
+		</munit:validation>
+	</munit:test>
+
+</mule>

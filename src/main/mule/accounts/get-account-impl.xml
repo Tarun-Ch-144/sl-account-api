@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:validation="http://www.mulesoft.org/schema/mule/validation" xmlns:salesforce="http://www.mulesoft.org/schema/mule/salesforce"
+	xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mule/salesforce/current/mule-salesforce.xsd
+http://www.mulesoft.org/schema/mule/validation http://www.mulesoft.org/schema/mule/validation/current/mule-validation.xsd">
+	<salesforce:sfdc-config name="Salesforce_Config" doc:name="Salesforce Config" doc:id="6664eaee-0416-4419-8cc9-99ad7f3e9b45" >
+		<salesforce:basic-connection username="tarunch144434@agentforce.com" password="Tarun@144" securityToken="vDcPmuPUWPWWqlcv7PU4gaT5" >
+			<reconnection >
+				<reconnect />
+			</reconnection>
+		</salesforce:basic-connection>
+	</salesforce:sfdc-config>
+	<sub-flow name="get-account-impl-subflow" doc:id="f7f34186-26ac-48b5-ba56-7c50cf55d443" >
+		<ee:transform doc:name="Salesforce query" doc:id="cb847bbd-e0e7-4cde-a00e-3cc7815c40e4" >
+			<ee:message >
+				<ee:set-payload ><![CDATA["SELECT 
+Id,
+Name,
+BillingCity,
+Industry,
+Phone FROM Account 
+WHERE Id = " ++ "'" ++ vars.Id ++ "'" ]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<try doc:name="Try" doc:id="ffeb94ef-0eea-4655-bb88-8365bdc57186" >
+			<until-successful maxRetries="5" doc:name="Until Successful" doc:id="1ff2d18f-8efc-47ab-9511-5549eb0e19ca" >
+				<salesforce:query doc:name="Query" doc:id="fe5829cd-a0b1-4a54-8562-3cc379b78022" config-ref="Salesforce_Config">
+			<salesforce:salesforce-query><![CDATA[:sfquery]]></salesforce:salesforce-query>
+			<salesforce:parameters><![CDATA[#[output application/java
+---
+{
+	"sfquery" : payload
+}]]]></salesforce:parameters>
+		</salesforce:query>
+			</until-successful>
+			<error-handler >
+				<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="496198f8-69d0-4763-af99-b153f1ba15d2" type="SALESFORCE:CONNECTIVITY"/>
+			</error-handler>
+		</try>
+		<ee:transform doc:name="Transform Message" doc:id="865afa91-cb06-476d-8b35-f56573b5b954" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+	</sub-flow>
+</mule>
